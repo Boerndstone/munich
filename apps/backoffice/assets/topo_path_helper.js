@@ -79,11 +79,6 @@
 						? tphT('draw_status_on_image', { count: count })
 						: tphT('draw_status_start_routes');
 				});
-				refreshSuggestionRoutesFromServer();
-				var afterBlk = document.getElementById('tph-suggestion-after-image-block');
-				if (afterBlk && window.TOPO_EDIT && window.TOPO_EDIT.suggestionMode) {
-					afterBlk.style.display = '';
-				}
 			};
 			drawImg.onerror = function() {
 				document.getElementById('tph-drawStatus').textContent = tphT('draw_status_image_error');
@@ -764,51 +759,6 @@
 			wireRouteTableDotCheckboxes();
 		}
 
-		function refreshSuggestionRoutesFromServer() {
-			var te = window.TOPO_EDIT;
-			if (!te || !te.suggestionMode || !te.routesForColorsFetchUrl) {
-				return;
-			}
-			var rockEl = document.getElementById('tph-suggestion-rock');
-			var topoNrEl = document.getElementById('tph-suggestion-topoNr');
-			if (!rockEl || !topoNrEl) {
-				return;
-			}
-			var rockId = parseInt(rockEl.value, 10) || 0;
-			var topoNr = parseInt(String(topoNrEl.value || '').trim(), 10) || 0;
-			if (rockId < 1 || topoNr < 1) {
-				te.routesForColors = [];
-				populateRoutesForColorsSection();
-				return;
-			}
-			var u;
-			try {
-				u = new URL(te.routesForColorsFetchUrl, window.location.href);
-			} catch (e) {
-				return;
-			}
-			u.searchParams.set('rock', String(rockId));
-			u.searchParams.set('topoNr', String(topoNr));
-			fetch(u.toString(), {
-				headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-				credentials: 'same-origin',
-			})
-				.then(function(r) {
-					if (!r.ok) {
-						throw new Error('routes-json');
-					}
-					return r.json();
-				})
-				.then(function(data) {
-					te.routesForColors = Array.isArray(data.routesForColors) ? data.routesForColors : [];
-					autoApplyGradeColorsIfTopoRoutes();
-					pathsUiSync();
-				})
-				.catch(function() {
-					showToast(tphT('routes_fetch_failed'));
-				});
-		}
-
 		function parsePaths() {
 			const html = document.getElementById('tph-input').value || '';
 			if (html.trim() === '') {
@@ -987,68 +937,7 @@
 			applyGradBtn.addEventListener('click', applyGradeColorsFromRoutes);
 		}
 
-		var suggestionRoutesTimer = null;
-		function scheduleSuggestionRoutesRefresh() {
-			if (suggestionRoutesTimer) {
-				clearTimeout(suggestionRoutesTimer);
-			}
-			suggestionRoutesTimer = setTimeout(function() {
-				suggestionRoutesTimer = null;
-				refreshSuggestionRoutesFromServer();
-			}, 350);
-		}
-
-		if (window.TOPO_EDIT && window.TOPO_EDIT.suggestionMode && window.TOPO_EDIT.routesForColorsFetchUrl) {
-			var srRock = document.getElementById('tph-suggestion-rock');
-			var srTopo = document.getElementById('tph-suggestion-topoNr');
-			if (srRock) {
-				srRock.addEventListener('change', function() {
-					refreshSuggestionRoutesFromServer();
-				});
-			}
-			if (srTopo) {
-				srTopo.addEventListener('change', function() {
-					refreshSuggestionRoutesFromServer();
-				});
-				srTopo.addEventListener('input', scheduleSuggestionRoutesRefresh);
-			}
-			var srDrawFile = document.getElementById('tph-drawImageFile');
-			if (srDrawFile) {
-				srDrawFile.addEventListener('change', function() {
-					refreshSuggestionRoutesFromServer();
-				});
-			}
-			var bm = document.getElementById('tph-suggestion-open-bookmark');
-			if (bm && typeof window.TPH_SUGGESTION_FORM_PATH === 'string' && window.TPH_SUGGESTION_FORM_PATH) {
-				bm.addEventListener('click', function(ev) {
-					ev.preventDefault();
-					var u;
-					try {
-						u = new URL(window.TPH_SUGGESTION_FORM_PATH, window.location.href);
-					} catch (e) {
-						return;
-					}
-					var r = srRock && srRock.value ? String(srRock.value) : '';
-					var t = srTopo && srTopo.value != null ? String(srTopo.value).trim() : '';
-					if (r) {
-						u.searchParams.set('rock', r);
-					}
-					if (t) {
-						u.searchParams.set('topoNr', t);
-					}
-					window.location.href = u.pathname + u.search;
-				});
-			}
-			var teInit = window.TOPO_EDIT;
-			if ((!teInit.routesForColors || teInit.routesForColors.length === 0) && srRock && srTopo && srRock.value) {
-				var tnr = parseInt(String(srTopo.value || '').trim(), 10) || 0;
-				if (tnr >= 1) {
-					refreshSuggestionRoutesFromServer();
-				}
-			}
-		}
-
-		// Save to topo (admin edit) or submit public suggestion (FormData)
+		// Save changes to the topo
 		var saveToTopoBtns = Array.prototype.slice.call(document.querySelectorAll('#tph-saveToTopo, .tph-save-to-topo'));
 		if (saveToTopoBtns.length && window.TOPO_EDIT) {
 			function setSaveButtonsDisabled(disabled) {
@@ -1064,49 +953,6 @@
 				var phpLiteral = getPhpLiteralContent();
 				var csrfToken = (saveToTopoBtn && saveToTopoBtn.getAttribute('data-csrf-token')) || '';
 				setSaveButtonsDisabled(true);
-
-				if (te.suggestionMode) {
-					var rockEl = document.getElementById('tph-suggestion-rock');
-					var topoNrEl = document.getElementById('tph-suggestion-topoNr');
-					var nameEl = document.getElementById('tph-suggestion-name');
-					var emailEl = document.getElementById('tph-suggestion-email');
-					var commentEl = document.getElementById('tph-suggestion-comment');
-					var honeypotEl = document.getElementById('tph-suggestion-website');
-					var refImageEl = document.getElementById('tph-suggestion-refImage');
-					var rockId = rockEl && rockEl.value ? rockEl.value : '';
-					var fd = new FormData();
-					fd.append('phpLiteral', phpLiteral);
-					fd.append('viewBox', viewBox);
-					if (csrfToken) fd.append('_token', csrfToken);
-					fd.append('rockId', rockId);
-					fd.append('topoNr', topoNrEl && topoNrEl.value != null ? String(topoNrEl.value) : '');
-					fd.append('name', nameEl ? nameEl.value.trim() : '');
-					fd.append('email', emailEl ? emailEl.value.trim() : '');
-					fd.append('comment', commentEl ? commentEl.value.trim() : '');
-					fd.append('website', honeypotEl ? honeypotEl.value : '');
-					if (refImageEl && refImageEl.files && refImageEl.files[0]) {
-						fd.append('refImage', refImageEl.files[0]);
-					}
-					fetch(te.saveUrl, {
-						method: 'POST',
-						headers: { 'X-Requested-With': 'XMLHttpRequest' },
-						body: fd
-					})
-					.then(function(r) { return r.json(); })
-					.then(function(data) {
-						setSaveButtonsDisabled(false);
-						if (data.success && data.redirectUrl) {
-							window.location.href = data.redirectUrl;
-						} else {
-							showToast(data.error || data.message || tphT('save_failed'));
-						}
-					})
-					.catch(function() {
-						setSaveButtonsDisabled(false);
-						showToast(tphT('save_failed'));
-					});
-					return;
-				}
 
 				var body = new URLSearchParams({ phpLiteral: phpLiteral, viewBox: viewBox });
 				if (csrfToken) {

@@ -9,7 +9,7 @@ use App\Entity\Topo;
 use App\Repository\RoutesRepository;
 
 /**
- * Builds the topo path editor JSON payload (TOPO_EDIT) shared by admin, frontend tools, and Mithelfen.
+ * Builds the topo path editor JSON payload (TOPO_EDIT) for the admin editor.
  */
 final class TopoPathEditorPayloadFactory
 {
@@ -57,37 +57,6 @@ final class TopoPathEditorPayloadFactory
             'saveUrl' => $saveUrl,
             'backUrl' => $backUrl,
             'routesForColors' => $routesForColors,
-        ];
-    }
-
-    /**
-     * Public Mithelfen tool: no persisted topo; submit goes to pending queue.
-     *
-     * @return array<string, mixed>
-     */
-    public function buildPublicSuggestionPayload(
-        string $submitUrl,
-        string $backUrl,
-        ?Rock $rock,
-        ?int $topoNumber,
-    ): array {
-        $routesForColors = [];
-        if ($rock instanceof Rock && $topoNumber !== null && $topoNumber > 0) {
-            $routesForColors = $this->buildRoutesForColorsForRockAndTopoNumber($rock, $topoNumber);
-        }
-
-        return [
-            'id' => null,
-            'name' => 'Tourenpfade (Vorschlag)',
-            'imageUrl' => '',
-            'viewBoxW' => 1024,
-            'viewBoxH' => 820,
-            'pathsJson' => '[]',
-            'pathsOverlaySvg' => '',
-            'saveUrl' => $submitUrl,
-            'backUrl' => $backUrl,
-            'routesForColors' => $routesForColors,
-            'suggestionMode' => true,
         ];
     }
 

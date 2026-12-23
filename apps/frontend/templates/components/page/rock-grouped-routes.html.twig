@@ -78,7 +78,7 @@
 											{% if route.routeClimbingStyle is defined and route.routeClimbingStyle is not null and 'multi-pitch' in (route.routeClimbingStyle|default('[]')) %}
 												<twig:ux:icon name="lucide:arrow-up-1-0" class="size-4" aria-hidden="true" title="Mehrseillängen Tour" aria-label="Mehrseillängen Tour" />
 											{% elseif route.routeClimbingStyle is defined and route.routeClimbingStyle is not null and 'crack' in (route.routeClimbingStyle|default('[]')) %}
-												<span class="ms-1 inline-block shrink-0 crack-climbing" title="Riss" role="img" aria-label="Riss"></span>
+												<span role="img" aria-label="{{ 'crack.climbing'|trans }}" title="{{ 'crack.climbing'|trans }}"><twig:ux:icon name="lucide:hand-fist" class="size-4" aria-hidden="true" /></span>
 											{% endif %}
 											{% if route.routeClimbingStyle is defined and route.routeClimbingStyle is not null and 'chipped' in route.routeClimbingStyle %}
 												<span role="img" aria-label="{{ 'route.chipped'|trans }}" title="{{ 'route.chipped'|trans }}"><twig:ux:icon name="lucide:hammer" class="size-4" aria-hidden="true" /></span>

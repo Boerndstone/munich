@@ -256,3 +256,5 @@ grade_comparison_free_climbing.col_uiaa: "UIAA"
 
 # Topo (route overview image)
 topo.image_alt: "Climbing topo „%topo_name%“ at %rock_name% in %area_name%"
+
+route.chipped: "Chipped holds"

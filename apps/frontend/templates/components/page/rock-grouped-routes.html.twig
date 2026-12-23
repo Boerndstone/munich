@@ -80,6 +80,9 @@
 											{% elseif route.routeClimbingStyle is defined and route.routeClimbingStyle is not null and 'crack' in (route.routeClimbingStyle|default('[]')) %}
 												<span class="ms-1 inline-block shrink-0 crack-climbing" title="Riss" role="img" aria-label="Riss"></span>
 											{% endif %}
+											{% if route.routeClimbingStyle is defined and route.routeClimbingStyle is not null and 'chipped' in route.routeClimbingStyle %}
+												<span role="img" aria-label="{{ 'route.chipped'|trans }}" title="{{ 'route.chipped'|trans }}"><twig:ux:icon name="lucide:hammer" class="size-4" aria-hidden="true" /></span>
+											{% endif %}
 											{% if route.videoLink is not empty %}
 												<a href="{{ route.videoLink }}" class="ms-0.5 inline-flex shrink-0 text-[var(--theme-text)] hover:opacity-80" title="Video von Route {{ route.routeName }} " target="_blank" rel="noopener noreferrer">
 													<twig:ux:icon name="lucide:tv-minimal-play" class="size-4" aria-hidden="true" />

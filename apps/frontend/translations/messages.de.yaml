@@ -257,3 +257,5 @@ grade_comparison_free_climbing.col_uiaa: "UIAA"
 
 # Topo (route overview image)
 topo.image_alt: "Klettertopo „%topo_name%“ am Fels %rock_name% in %area_name%"
+
+route.chipped: "Künstliche Griffe"

@@ -384,6 +384,7 @@ class RoutesCrudController extends AbstractCrudController
                 'Dach' => 'roof',
                 'Kamin' => 'chimney',
                 'Reibungsklettern' => 'friction',
+                'Chipped (künstlich veränderte Griffe)' => 'chipped',
             ])
             ->allowMultipleChoices()
             ->hideOnIndex()
